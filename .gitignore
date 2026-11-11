@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Compiled plugin formats
+*.vst3
+*.component
+*.aaxplugin
+
+# Temporary files
+*.tmp
+*.log
