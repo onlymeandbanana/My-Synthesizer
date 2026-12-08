@@ -13,7 +13,6 @@
 #include <JuceHeader.h>
 #include <optional>
 
-
 //==============================================================================
 /**
 */
@@ -56,10 +55,10 @@ public:
     //==============================================================================
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
-
 private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TestSynthAudioProcessor)
+
     
     class synthInstance{
         private:
@@ -72,11 +71,17 @@ private:
         int noteNumber;
         
         public:
+        //This static will be transered to individual synth objects when i figure out how to
+        inline static int selectedWaveform = 1;
         synthInstance(double noteNumberActivated){
             noteNumber = noteNumberActivated;
             Frequency = A0Frequency*(double) pow(2,(double) (noteNumber-21)/12);
             time = 0;
         };
+        
+
+        
+        
         
         //Returns the next "sampleAmmount" samples and shifts timeMs
         //Will be rewriten later to include waves other than simple sines
@@ -85,13 +90,35 @@ private:
             double timeShift = (sampleAmmount-1)/sampleRate;
             //Creates an array, fills it with equally spaced numbers based on timeMs and gives it a tone
             Eigen::ArrayXf samples = Eigen::VectorXf::LinSpaced(sampleAmmount, time, time + timeShift);
-            samples = (samples*juce::MathConstants<double>::twoPi*Frequency).sin();
+
+            switch(selectedWaveform){
+                    
+                case 1: //sine
+                    samples = (samples*juce::MathConstants<double>::twoPi*Frequency).sin();
+                    break;
+                    
+                case 2: //saw
+                    //Eigen does not have an integraded function for modulo, so this is a recreated version
+                    //The cast thing is just some magic i found online. Hope it works
+                    samples = samples - (1/Frequency) * (samples/(1/Frequency)).floor();
+                    samples = (samples*Frequency/2)-0.25;
+            }
+            
+            //Shifting time since object creation
             time += timeShift;
+            
             return samples;
         };
     };
 
     std::optional<synthInstance> activeSynths[128];
+    
+    
+    
+    
+public:
+    //Setters (Lest see if these are common enogh for a section)
+    void setFullWaveformId(int id)  {synthInstance::selectedWaveform = id;}
 
 
 };

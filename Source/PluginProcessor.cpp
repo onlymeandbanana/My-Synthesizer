@@ -189,7 +189,6 @@ void TestSynthAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
         {
             buffer.getWritePointer(channel)[sample] = samples[sample];
         }
-        // Change phase for next loop
     }
     
     
